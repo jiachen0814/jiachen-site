@@ -808,6 +808,8 @@ html[data-theme=dark] .pill{background:#12392e;color:#7ee2b8;border-color:#1f5a4
 @media(max-width:900px){.latest{position:static}}
 
 .pub .soon{display:inline-block;vertical-align:middle;font:600 11px 'DM Sans',sans-serif;letter-spacing:.04em;color:var(--mute);border:1px dashed var(--line);border-radius:999px;padding:3px 10px;white-space:nowrap}
+
+.au-f{display:none}.pub.open .au-s{display:none}.pub.open .au-f{display:inline}
 @media(prefers-reduced-motion:reduce){#rmap .m-edge,#rmap .m-ring.r1{animation:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}h1.name .ch{opacity:1;transform:none}}
 </style>
@@ -1040,13 +1042,16 @@ const TL=[
 const PF=[['all','All','layers'],['health','Health & Wellbeing','pulse'],['ai','AI','spark'],['voice','Voice Assistant','mic'],['older','Older Adults','home'],['clinical','Clinical','cross']];
 const GR=[['#e9eff7','#dbe5f1'],['#e3f0f1','#dde3f1'],['#edf1f7','#dfe8f3'],['#e9eef6','#dcebed']];
 const pubs=PUBS.filter(p=>!(p.venue==='Preprint'&&/Navigating/.test(p.title)));
+const shortAu=a=>{const L=a.split(', ');if(L.length<3)return a;const last=L[L.length-1],budget=96-last.length;
+  let out=[],n=0;for(const x of L.slice(0,-1)){if(n+x.length+2>budget)break;out.push(x);n+=x.length+2}
+  return out.length===L.length-1?a:out.join(', ')+', \u2026, '+last};
 const hl=a=>esc(a).replace(/Jiachen Li/g,'<b>Jiachen Li</b>');
 $('#pubs').innerHTML=pubs.map((p,i)=>{const g=GR[i%4];
   return `<article class="pub rv" data-t="${['all',...p.tags].join(' ')}" style="--c1:${g[0]};--c2:${g[1]};--d:${(i%2)*.1}s">
   <div class="pimg">${p.img?`<img loading="lazy" src="${p.img}" alt="">`:`<div class="big">${esc(p.venue)}</div>`}</div>
   <div class="pbody"><div class="badges"><span class="badge ${p.venue==='Preprint'?'pre':''}">${esc(p.venue)}</span>${p.url?'':'<span class="soon">link coming soon</span>'}${p.award?`<span class="badge award">${ic('trophy')} ${esc(p.award)}</span>`:''}</div>
   <h3>${p.url?`<a href="${p.url}" target="_blank">${esc(p.title)} ↗</a>`:`${esc(p.title)}`}</h3>
-  <div class="au">${hl(p.authors)}</div>
+  <div class="au"><span class="au-s">${hl(shortAu(p.authors))}</span><span class="au-f">${hl(p.authors)}</span></div>
   <div class="abs">${esc(p.abs)}</div>
   <div class="tg"><div class="chips">${p.tags.map(t=>`<span class="chip">${PF.find(f=>f[0]===t)[1]}</span>`).join('')}</div><button>Abstract ▾</button></div></div></article>`}).join('');
 $$('.pub .tg button').forEach(b=>b.onclick=()=>{const c=b.closest('.pub');c.classList.toggle('open');b.textContent=c.classList.contains('open')?'Close ▴':'Abstract ▾'});
